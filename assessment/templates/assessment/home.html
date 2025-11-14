@@ -1,0 +1,61 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Home - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Home</h2>
+<p>Welcome—start with an overview and begin your assessment.</p>
+{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 20px 0;">
+    <h2 style="color: #667eea; margin-bottom: 20px; font-size: 2em;">Welcome to Your Mental Health Assessment</h2>
+    
+    <div style="max-width: 700px; margin: 0 auto; text-align: left;">
+        <div class="alert alert-info">
+            <h3 style="margin-bottom: 10px;">📋 About This Assessment</h3>
+            <p style="margin-bottom: 10px;">
+                This self-assessment tool is designed to help you understand your current mental health status across several important areas:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li><strong>Anxiety:</strong> Feelings of worry, nervousness, or unease</li>
+                <li><strong>Depression:</strong> Persistent sadness, loss of interest, or feelings of hopelessness</li>
+                <li><strong>Stress:</strong> Mental or emotional strain from challenging situations</li>
+                <li><strong>Self-Esteem:</strong> Your overall sense of self-worth and confidence</li>
+                <li><strong>Social Support:</strong> The quality and availability of your relationships</li>
+            </ul>
+        </div>
+        
+        <div class="alert alert-warning" style="margin-top: 30px;">
+            <h3 style="margin-bottom: 10px;">⚠️ Important Information</h3>
+            <p>
+                This assessment provides general insights based on your responses. It is not a diagnostic tool and should not replace professional mental health evaluation. The results are meant to guide you toward appropriate resources and support.
+            </p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin: 30px 0;">
+            <h3 style="color: #667eea; margin-bottom: 15px;">How It Works</h3>
+            <ol style="line-height: 2; margin-left: 20px;">
+                <li>You'll answer a series of questions about your thoughts, feelings, and experiences</li>
+                <li>Each question uses a scale from 1 (Never/Rarely) to 5 (Always/Very Often)</li>
+                <li>Your responses are analyzed across different mental health categories</li>
+                <li>You'll receive personalized guidance and recommendations based on your results</li>
+            </ol>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'assessment:assessment' %}" class="btn" style="font-size: 1.2em; padding: 15px 40px;">
+                Begin Assessment →
+            </a>
+        </div>
+        
+        <div style="margin-top: 40px; padding: 20px; background: #e8f5e9; border-radius: 10px; border-left: 4px solid #4caf50;">
+            <h3 style="color: #2e7d32; margin-bottom: 10px;">💚 Your Privacy</h3>
+            <p style="color: #2e7d32;">
+                All assessments are anonymous. We use session IDs to track your results, but no personally identifiable information is required or stored. You can complete this assessment privately and securely.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

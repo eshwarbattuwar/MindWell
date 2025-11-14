@@ -1,0 +1,165 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Support Resources - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Support Resources</h2>
+<p>Find crisis contacts, professional help, and self-help materials.</p>
+{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <h2 style="color: #667eea; margin-bottom: 10px;">Mental Health Support Resources</h2>
+    <p style="color: #666;">Find help, support, and resources tailored to your needs</p>
+</div>
+
+<!-- Crisis Support Section (Always visible and prominent) -->
+{% if crisis_resources %}
+<div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 40px;">
+    <h3 style="font-size: 2em; margin-bottom: 20px;">🚨 Immediate Crisis Support</h3>
+    <p style="font-size: 1.2em; margin-bottom: 25px;">If you're in immediate danger or experiencing a mental health crisis, these resources are available 24/7:</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        {% for resource in crisis_resources %}
+        <div style="background: rgba(255, 255, 255, 0.15); padding: 20px; border-radius: 10px; backdrop-filter: blur(10px);">
+            <h4 style="font-size: 1.3em; margin-bottom: 15px;">{{ resource.title }}</h4>
+            <p style="margin-bottom: 15px; line-height: 1.6;">{{ resource.description }}</p>
+            <div style="margin-top: 15px;">
+                {% if resource.phone %}
+                <div style="margin-bottom: 10px;">
+                    <a href="tel:{{ resource.phone }}" style="color: white; font-size: 1.3em; font-weight: bold; text-decoration: none; display: inline-block; padding: 10px 20px; background: rgba(255, 255, 255, 0.3); border-radius: 8px;">
+                        📞 {{ resource.phone }}
+                    </a>
+                </div>
+                {% endif %}
+                {% if resource.text_number %}
+                <div style="margin-bottom: 10px;">
+                    <a href="sms:{{ resource.text_number }}" style="color: white; font-size: 1.1em; text-decoration: none; display: inline-block; padding: 8px 15px; background: rgba(255, 255, 255, 0.3); border-radius: 8px;">
+                        💬 Text: {{ resource.text_number }}
+                    </a>
+                </div>
+                {% endif %}
+                {% if resource.url %}
+                <div>
+                    <a href="{{ resource.url }}" target="_blank" style="color: white; text-decoration: underline;">
+                        Visit Website →
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Category Filter -->
+<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+    <h3 style="color: #667eea; margin-bottom: 15px;">Filter by Category</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a href="{% url 'assessment:support' %}" 
+           class="btn {% if not selected_category %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category %}background: #6c757d;{% endif %}">
+            All Resources
+        </a>
+        <a href="{% url 'assessment:support' %}?category=anxiety" 
+           class="btn {% if selected_category == 'anxiety' %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category == 'anxiety' %}background: #28a745;{% else %}background: #6c757d;{% endif %}">
+            Anxiety
+        </a>
+        <a href="{% url 'assessment:support' %}?category=depression" 
+           class="btn {% if selected_category == 'depression' %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category == 'depression' %}background: #28a745;{% else %}background: #6c757d;{% endif %}">
+            Depression
+        </a>
+        <a href="{% url 'assessment:support' %}?category=stress" 
+           class="btn {% if selected_category == 'stress' %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category == 'stress' %}background: #28a745;{% else %}background: #6c757d;{% endif %}">
+            Stress
+        </a>
+        <a href="{% url 'assessment:support' %}?category=self_esteem" 
+           class="btn {% if selected_category == 'self_esteem' %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category == 'self_esteem' %}background: #28a745;{% else %}background: #6c757d;{% endif %}">
+            Self-Esteem
+        </a>
+        <a href="{% url 'assessment:support' %}?category=social" 
+           class="btn {% if selected_category == 'social' %}btn-success{% else %}btn-secondary{% endif %}"
+           style="{% if selected_category == 'social' %}background: #28a745;{% else %}background: #6c757d;{% endif %}">
+            Social Support
+        </a>
+    </div>
+</div>
+
+<!-- Resources by Type -->
+{% for resource_type, resources in resources_by_type.items %}
+<div style="margin-bottom: 40px;">
+    <h3 style="color: #667eea; padding: 15px; background: #f0f0f0; border-radius: 8px; margin-bottom: 20px; font-size: 1.5em;">
+        {{ resource_type }}
+    </h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+        {% for resource in resources %}
+        <div style="background: white; padding: 25px; border-radius: 10px; border: 2px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.15)';"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 10px rgba(0,0,0,0.1)';">
+            <h4 style="color: #667eea; margin-bottom: 10px; font-size: 1.2em;">{{ resource.title }}</h4>
+            <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">{{ resource.description }}</p>
+            
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+                {% if resource.phone %}
+                <div style="margin-bottom: 8px;">
+                    <strong>Phone:</strong> 
+                    <a href="tel:{{ resource.phone }}" style="color: #667eea; text-decoration: none; font-weight: bold;">
+                        {{ resource.phone }}
+                    </a>
+                    {% if resource.available_24_7 %}
+                    <span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; margin-left: 8px;">24/7</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if resource.text_number %}
+                <div style="margin-bottom: 8px;">
+                    <strong>Text:</strong> 
+                    <a href="sms:{{ resource.text_number }}" style="color: #667eea; text-decoration: none; font-weight: bold;">
+                        {{ resource.text_number }}
+                    </a>
+                    {% if resource.available_24_7 %}
+                    <span style="background: #4caf50; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; margin-left: 8px;">24/7</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if resource.url %}
+                <div>
+                    <a href="{{ resource.url }}" target="_blank" 
+                       style="color: #667eea; text-decoration: none; font-weight: bold;">
+                        Visit Website →
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info" style="text-align: center; padding: 40px;">
+    <h3>No resources found</h3>
+    <p>There are no resources available for the selected category at this time.</p>
+    <a href="{% url 'assessment:support' %}" class="btn">View All Resources</a>
+</div>
+{% endfor %}
+
+<!-- Call to Action -->
+<div style="background: #e8f5e9; padding: 30px; border-radius: 15px; margin-top: 40px; text-align: center; border-left: 5px solid #4caf50;">
+    <h3 style="color: #2e7d32; margin-bottom: 15px;">Remember: Help is Available</h3>
+    <p style="color: #1b5e20; font-size: 1.1em; line-height: 1.8;">
+        If you're struggling, please reach out. You don't have to face mental health challenges alone. 
+        Professional help, support groups, and self-help resources can make a significant difference in your well-being.
+    </p>
+    <div style="margin-top: 20px;">
+        <a href="{% url 'assessment:assessment' %}" class="btn">Take Assessment</a>
+        <a href="{% url 'assessment:home' %}" class="btn btn-secondary">Return Home</a>
+    </div>
+</div>
+{% endblock %}
+

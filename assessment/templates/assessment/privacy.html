@@ -1,0 +1,51 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Privacy & Data Handling - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Privacy & Data</h2>
+<p>How your information is collected, used, and protected.</p>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h2 style="color:#667eea; margin-bottom: 15px;">Privacy & Data Handling</h2>
+    <div class="alert alert-info" style="margin-bottom: 20px;">
+        <strong>Your privacy matters.</strong> This assessment is anonymous and designed to protect your data.
+    </div>
+    <div style="background:#fff; border:1px solid #eee; border-radius:10px; padding:20px; line-height:1.8; color:#333;">
+        <h3 style="color:#333; margin-bottom:10px;">What we collect</h3>
+        <ul style="margin-left:20px;">
+            <li>Assessment responses (1–5 scale) grouped by category</li>
+            <li>An anonymized session ID to show your results</li>
+            <li>Optional free-text note you provide for this session only</li>
+        </ul>
+        <h3 style="color:#333; margin:15px 0 10px;">What we do not collect</h3>
+        <ul style="margin-left:20px;">
+            <li>No names, emails, or contact info are required to take the assessment</li>
+            <li>No tracking beyond essential session cookies</li>
+        </ul>
+        <h3 style="color:#333; margin:15px 0 10px;">How your data is used</h3>
+        <ul style="margin-left:20px;">
+            <li>Compute scores and generate guidance for this session</li>
+            <li>Recommend support resources relevant to your scores</li>
+            <li>Optional sentiment note is analyzed with a simple on-site heuristic and not stored after page navigation</li>
+        </ul>
+        <h3 style="color:#333; margin:15px 0 10px;">Your controls</h3>
+        <ul style="margin-left:20px;">
+            <li>You may refrain from entering any free text</li>
+            <li>You may clear cookies to remove the transient session</li>
+        </ul>
+        <p style="margin-top:15px; color:#555;">This tool is informational and not a medical service.</p>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+        <a href="{% url 'assessment:assessment' %}" class="btn">Back to Assessment</a>
+    </div>
+    
+    <div style="margin-top:30px; font-size:0.9em; color:#666;">
+        <strong>Data retention:</strong> Assessment results are stored with an anonymous session ID in the local database. No personal identifiers are required for usage.
+    </div>
+</div>
+{% endblock %}
+
+

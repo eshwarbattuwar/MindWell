@@ -1,0 +1,187 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Results - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Your Results</h2>
+<p>Personalized guidance and recommended resources based on your responses.</p>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+    <div class="alert alert-warning">
+        <h2>Error</h2>
+        <p>{{ error }}</p>
+        <a href="{% url 'assessment:home' %}" class="btn btn-secondary">Return Home</a>
+    </div>
+{% else %}
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #667eea; margin-bottom: 10px;">Your Assessment Results</h2>
+        <p style="color: #666;">Session ID: {{ result.session_id }}</p>
+    </div>
+    
+    <!-- Overall Score Card -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; text-align: center;">
+        <h3 style="margin-bottom: 15px; font-size: 1.5em;">Overall Assessment Score</h3>
+        <div style="font-size: 3em; font-weight: bold; margin: 20px 0;">
+            {{ result.overall_score|floatformat:2 }}/5.0
+        </div>
+        <div style="font-size: 1.3em; padding: 10px 20px; background: rgba(255, 255, 255, 0.2); border-radius: 10px; display: inline-block;">
+            Severity: <strong>{{ result.get_severity_display }}</strong>
+        </div>
+        <div style="margin-top: 15px;">
+            <a href="{% url 'assessment:download_report' result.session_id %}" class="btn" style="background:#28a745;">Download Report</a>
+        </div>
+    </div>
+    
+    <!-- Category Scores -->
+    <div style="margin-bottom: 30px;">
+        <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.5em;">Category Breakdown</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            {% if result.anxiety_score > 0 %}
+            <div style="background: #fff; padding: 20px; border-radius: 10px; border-left: 5px solid #667eea; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #667eea; margin-bottom: 10px;">Anxiety</h4>
+                <div style="font-size: 2em; font-weight: bold; color: #333;">{{ result.anxiety_score|floatformat:2 }}</div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div style="background: #667eea; height: 100%; width: {% widthratio result.anxiety_score 5 100 %}%; border-radius: 5px;"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if result.depression_score > 0 %}
+            <div style="background: #fff; padding: 20px; border-radius: 10px; border-left: 5px solid #764ba2; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #764ba2; margin-bottom: 10px;">Depression</h4>
+                <div style="font-size: 2em; font-weight: bold; color: #333;">{{ result.depression_score|floatformat:2 }}</div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div style="background: #764ba2; height: 100%; width: {% widthratio result.depression_score 5 100 %}%; border-radius: 5px;"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if result.stress_score > 0 %}
+            <div style="background: #fff; padding: 20px; border-radius: 10px; border-left: 5px solid #f39c12; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #f39c12; margin-bottom: 10px;">Stress</h4>
+                <div style="font-size: 2em; font-weight: bold; color: #333;">{{ result.stress_score|floatformat:2 }}</div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div style="background: #f39c12; height: 100%; width: {% widthratio result.stress_score 5 100 %}%; border-radius: 5px;"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if result.self_esteem_score > 0 %}
+            <div style="background: #fff; padding: 20px; border-radius: 10px; border-left: 5px solid #e74c3c; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #e74c3c; margin-bottom: 10px;">Self-Esteem</h4>
+                <div style="font-size: 2em; font-weight: bold; color: #333;">{{ result.self_esteem_score|floatformat:2 }}</div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div style="background: #e74c3c; height: 100%; width: {% widthratio result.self_esteem_score 5 100 %}%; border-radius: 5px;"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if result.social_score > 0 %}
+            <div style="background: #fff; padding: 20px; border-radius: 10px; border-left: 5px solid #27ae60; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #27ae60; margin-bottom: 10px;">Social Support</h4>
+                <div style="font-size: 2em; font-weight: bold; color: #333;">{{ result.social_score|floatformat:2 }}</div>
+                <div style="background: #e0e0e0; height: 10px; border-radius: 5px; margin-top: 10px;">
+                    <div style="background: #27ae60; height: 100%; width: {% widthratio result.social_score 5 100 %}%; border-radius: 5px;"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Guidance Section -->
+    <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin-bottom: 30px;">
+        <h3 style="color: #667eea; margin-bottom: 15px; font-size: 1.5em;">💡 Personalized Guidance</h3>
+        <p style="line-height: 1.8; color: #333; font-size: 1.05em; white-space: pre-line;">{{ result.guidance }}</p>
+    </div>
+
+    {% if sentiment_info %}
+    <div style="background: #eef7ff; padding: 20px; border-radius: 12px; margin-bottom: 30px; border-left: 5px solid #339af0;">
+        <h3 style="color:#1864ab; margin-bottom:10px;">📝 Your Note (Sentiment: {{ sentiment_info.label|title }} • {{ sentiment_info.score }})</h3>
+        <p style="white-space: pre-wrap; color:#0b3d66;">{{ sentiment_info.excerpt }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Recommendations Section -->
+    <div style="background: #e8f5e9; padding: 25px; border-radius: 15px; margin-bottom: 30px; border-left: 5px solid #4caf50;">
+        <h3 style="color: #2e7d32; margin-bottom: 15px; font-size: 1.5em;">📋 Recommendations & Next Steps</h3>
+        <div style="line-height: 2; color: #1b5e20; white-space: pre-line; font-size: 1.05em;">{{ result.recommendations }}</div>
+    </div>
+    
+    <!-- Support Resources Section -->
+    {% if support_resources %}
+    <div style="margin-bottom: 30px;">
+        <h3 style="color: #667eea; margin-bottom: 20px; font-size: 1.5em;">🆘 Recommended Support Resources</h3>
+        <p style="color: #666; margin-bottom: 20px;">
+            Based on your assessment results, here are resources that may be helpful for you:
+        </p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            {% for resource in support_resources %}
+            <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="color: #667eea; margin-bottom: 10px; font-size: 1.1em;">
+                    {{ resource.title }}
+                    {% if resource.resource_type == 'crisis' %}
+                    <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-left: 8px;">CRISIS</span>
+                    {% endif %}
+                </h4>
+                <p style="color: #666; font-size: 0.9em; line-height: 1.5; margin-bottom: 15px;">{{ resource.description }}</p>
+                
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #e0e0e0;">
+                    {% if resource.phone %}
+                    <div style="margin-bottom: 5px;">
+                        <a href="tel:{{ resource.phone }}" style="color: #667eea; text-decoration: none; font-weight: bold; font-size: 1.1em;">
+                            📞 {{ resource.phone }}
+                        </a>
+                        {% if resource.available_24_7 %}
+                        <span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.75em; margin-left: 5px;">24/7</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if resource.text_number %}
+                    <div style="margin-bottom: 5px;">
+                        <a href="sms:{{ resource.text_number }}" style="color: #667eea; text-decoration: none; font-weight: bold;">
+                            💬 {{ resource.text_number }}
+                        </a>
+                        {% if resource.available_24_7 %}
+                        <span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.75em; margin-left: 5px;">24/7</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if resource.url %}
+                    <div>
+                        <a href="{{ resource.url }}" target="_blank" style="color: #667eea; text-decoration: none;">
+                            Visit Website →
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 25px;">
+            <a href="{% url 'assessment:support' %}" class="btn" style="font-size: 1.1em;">
+                View All Support Resources →
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Important Notice -->
+    <div class="alert alert-warning">
+        <h3 style="margin-bottom: 10px;">⚠️ Important Reminder</h3>
+        <p>
+            These results are based on your self-reported responses and provide general insights. They are not a substitute for professional mental health evaluation, diagnosis, or treatment. If you're experiencing severe symptoms or are in crisis, please seek immediate professional help.
+        </p>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 2px solid #e0e0e0;">
+        <a href="{% url 'assessment:assessment' %}" class="btn">Take Assessment Again</a>
+        <a href="{% url 'assessment:home' %}" class="btn btn-secondary">Return Home</a>
+    </div>
+{% endif %}
+{% endblock %}
+

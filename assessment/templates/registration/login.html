@@ -1,0 +1,26 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Login - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Login</h2>
+<p>Access your account to continue your journey.</p>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 420px; margin: 0 auto;">
+    <h2 style="color:#667eea; margin-bottom: 15px; text-align:center;">Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div style="background:#fff; border:1px solid #eee; border-radius:10px; padding:20px;">
+            {{ form.as_p }}
+            <button type="submit" class="btn" style="width:100%;">Login</button>
+        </div>
+    </form>
+    <div style="text-align:center; margin-top:10px;">
+        <a href="{% url 'assessment:signup' %}" style="color:#667eea;">No account? Sign up</a>
+    </div>
+</div>
+{% endblock %}
+
+

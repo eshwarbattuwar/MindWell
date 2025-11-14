@@ -1,0 +1,179 @@
+{% extends 'assessment/base.html' %}
+
+{% block title %}Assessment - {{ site_name }}{% endblock %}
+
+{% block page_heading %}
+<h2>Take Assessment</h2>
+<p>Answer honestly based on your experience in the past two weeks.</p>
+{% endblock %}
+
+{% block content %}
+{% if no_questions %}
+    <div class="alert alert-warning">
+        <h2>No Questions Available</h2>
+        <p>Assessment questions have not been set up yet. Please contact the administrator to add questions to the system.</p>
+        <a href="{% url 'assessment:home' %}" class="btn btn-secondary">Return Home</a>
+    </div>
+{% else %}
+    <form method="post" action="{% url 'assessment:submit' %}" id="assessmentForm">
+        {% csrf_token %}
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="color: #667eea; margin-bottom: 10px;">Mental Health Self-Assessment</h2>
+            <p style="color: #666;">Please answer each question honestly based on how you've been feeling over the past 2 weeks.</p>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div aria-label="Progress" style="background: #f3f3f3; border-radius: 10px; overflow: hidden; margin: 0 0 20px 0; border: 1px solid #e0e0e0;">
+            <div id="progressBar" style="height: 14px; width: 0%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; color: #555;">
+            <div>
+                <strong>Progress:</strong> <span id="progressCount">0</span>/<span id="progressTotal">0</span> answered
+            </div>
+            <div id="progressPercent" style="font-weight: bold; color: #667eea;">0%</div>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 30px;">
+            <strong>Rating Scale:</strong>
+            <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                <li><strong>1</strong> - Never / Rarely</li>
+                <li><strong>2</strong> - Occasionally</li>
+                <li><strong>3</strong> - Sometimes</li>
+                <li><strong>4</strong> - Often</li>
+                <li><strong>5</strong> - Always / Very Often</li>
+            </ul>
+        </div>
+        
+        {% regroup questions by category as questions_by_category %}
+        
+        {% for category_group in questions_by_category %}
+            <div style="margin-bottom: 40px;">
+                <h3 style="color: #667eea; padding: 15px; background: #f0f0f0; border-radius: 8px; margin-bottom: 20px;">
+                    {{ category_group.grouper|title }} Questions
+                </h3>
+                
+                {% for question in category_group.list %}
+                    <div style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; border: 2px solid #e0e0e0; transition: border-color 0.3s;" 
+                         onmouseover="this.style.borderColor='#667eea'" 
+                         onmouseout="this.style.borderColor='#e0e0e0'">
+                        <div style="margin-bottom: 15px;">
+                            <label style="font-weight: bold; font-size: 1.1em; color: #333; display: block; margin-bottom: 10px;">
+                                {{ forloop.parentloop.counter }}.{{ forloop.counter }} {{ question.text }}
+                            </label>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <div style="flex: 1; min-width: 150px;">
+                                <span style="color: #999; font-size: 0.9em;">Never</span>
+                            </div>
+                            <div style="display: flex; gap: 15px; justify-content: center; flex: 2;">
+                                {% for i in "12345" %}
+                                    <label style="cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 8px; transition: background 0.3s;" 
+                                           onmouseover="this.style.background='#f0f0f0'" 
+                                           onmouseout="this.style.background='transparent'">
+                                        <input type="radio" 
+                                               name="question_{{ question.id }}" 
+                                               value="{{ i }}" 
+                                               required 
+                                               style="width: 25px; height: 25px; cursor: pointer; margin-bottom: 5px;">
+                                        <span style="font-weight: bold; color: #667eea;">{{ i }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <div style="flex: 1; min-width: 150px; text-align: right;">
+                                <span style="color: #999; font-size: 0.9em;">Always</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        
+        <!-- Optional Sentiment Input -->
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0;">
+            <label for="sentiment_text" style="display:block; font-weight: bold; margin-bottom: 8px; color:#333;">Optional: In a few words, how are you feeling today?</label>
+            <textarea id="sentiment_text" name="sentiment_text" rows="3" placeholder="Write anything you'd like to share (optional)" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; resize:vertical;"></textarea>
+            <div style="margin-top: 8px; color:#666; font-size: 0.9em;">Your note is used only to enhance guidance for this session.</div>
+        </div>
+
+        <!-- Consent -->
+        <div style="margin: 15px 0 5px 0; display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" id="consentCheckbox" required>
+            <label for="consentCheckbox" style="color:#333;">I understand this is not medical advice and consent to process my responses for this session. <a href="{% url 'assessment:privacy' %}" style="color:#667eea; text-decoration:none;">Privacy & Data</a></label>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; padding-top: 30px; border-top: 2px solid #e0e0e0;">
+            <button type="submit" class="btn" style="font-size: 1.2em; padding: 15px 50px;">
+                Submit Assessment →
+            </button>
+        </div>
+    </form>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form validation
+    document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+        let allAnswered = true;
+        const questions = document.querySelectorAll('input[type="radio"]');
+        const questionGroups = {};
+        
+        // Group radio buttons by question
+        questions.forEach(function(radio) {
+            const name = radio.name;
+            if (!questionGroups[name]) {
+                questionGroups[name] = [];
+            }
+            questionGroups[name].push(radio);
+        });
+        
+        // Check if all questions are answered
+        for (let questionName in questionGroups) {
+            const checked = questionGroups[questionName].some(radio => radio.checked);
+            if (!checked) {
+                allAnswered = false;
+                break;
+            }
+        }
+        
+        if (!allAnswered) {
+            e.preventDefault();
+            alert('Please answer all questions before submitting.');
+            return false;
+        }
+
+        // Ensure consent is provided
+        const consent = document.getElementById('consentCheckbox');
+        if (consent && !consent.checked) {
+            e.preventDefault();
+            alert('Please provide consent to proceed.');
+            return false;
+        }
+    });
+
+    // Progress tracker
+    (function() {
+        const totalQuestions = new Set(Array.from(document.querySelectorAll('input[type="radio"]')).map(r => r.name)).size;
+        const progressTotalEl = document.getElementById('progressTotal');
+        const progressCountEl = document.getElementById('progressCount');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const progressBarEl = document.getElementById('progressBar');
+        if (!progressTotalEl || !progressCountEl || !progressBarEl) return;
+        progressTotalEl.textContent = totalQuestions;
+
+        const update = () => {
+            const answered = new Set(Array.from(document.querySelectorAll('input[type="radio"]:checked')).map(r => r.name)).size;
+            const pct = totalQuestions ? Math.round((answered / totalQuestions) * 100) : 0;
+            progressCountEl.textContent = answered;
+            progressPercentEl.textContent = pct + '%';
+            progressBarEl.style.width = pct + '%';
+        };
+
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', update));
+        update();
+    })();
+</script>
+{% endblock %}
+
